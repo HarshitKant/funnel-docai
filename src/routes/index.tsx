@@ -50,7 +50,9 @@ type Result = {
   };
   user_hypothesis_verdict?: null | { verdict: string; reason?: string; settle?: string };
   known: string[];
-  assumed: { claim: string; caveat?: string }[];
+  assumed: { claim: string; caveat?: string; moved?: boolean }[];
+  known_moved?: number;
+  critic?: null | { status: "reviewed" | "not_reviewed"; reviewer?: string | null; missing_rival?: null | { name: string; why?: string } };
   unknown: (string | { item: string; why?: string })[];
   hypotheses: {
     id?: string;
@@ -62,6 +64,11 @@ type Result = {
     rank?: number;
     rank_score?: number;
     rank_basis?: string;
+    critic_objection?: string;
+    critic_rejected_for?: number[];
+    critic_rejected_against?: number[];
+    falsifier_testable?: boolean;
+    falsifier_note?: string;
   }[];
   next_check: null | {
     action: string;
@@ -684,12 +691,36 @@ function FunnelDoc() {
                 </div>
               ))}
             </div>
+            {!!result.known_moved && (
+              <div style={{ fontSize: 11.5, color: "#92400E", marginTop: 8, lineHeight: 1.5 }}>
+                Fact check: {result.known_moved} {result.known_moved === 1 ? "item was" : "items were"} moved from Known to
+                Assumed because {result.known_moved === 1 ? "it" : "they"} could not be traced to what you typed.
+              </div>
+            )}
           </div>
 
           {/* Competing hypotheses */}
           <div>
             <div style={sectionTitle}>Competing hypotheses</div>
-            <div style={{ ...sectionSub, marginBottom: 12 }}>Possible explanations — not findings. Ranked by a fixed formula: evidence from your own input counts 3×, inferred evidence 1×, supporting minus contradicting.</div>
+            <div style={{ ...sectionSub, marginBottom: 12 }}>Possible explanations — not findings. Ranked by a fixed formula: evidence from your own input counts 3×, inferred evidence 1×, supporting minus contradicting. Points the critic rejected count 0.</div>
+            {result.critic && (
+              <div
+                style={{
+                  fontSize: 12,
+                  lineHeight: 1.5,
+                  marginBottom: 12,
+                  padding: "8px 11px",
+                  borderRadius: 8,
+                  border: `1px solid ${result.critic.status === "reviewed" ? "#FECACA" : "#E5E7EB"}`,
+                  background: result.critic.status === "reviewed" ? "#FEF2F2" : "#F9FAFB",
+                  color: result.critic.status === "reviewed" ? "#991B1B" : "#6B7280",
+                }}
+              >
+                {result.critic.status === "reviewed"
+                  ? "Independently reviewed: a second AI model from a different maker read this draft with one job — attack it."
+                  : "Not independently reviewed: the second AI model could not be reached for this report."}
+              </div>
+            )}
             <div style={{ display: "grid", gap: 10 }}>
               {result.hypotheses.map((h, i) => (
                 <div key={i} style={card}>
@@ -713,9 +744,15 @@ function FunnelDoc() {
                         EVIDENCE FOR
                       </div>
                       <div style={{ marginTop: 5, display: "grid", gap: 4 }}>
-                        {(h.evidence_for?.length ? h.evidence_for : ["No supporting evidence supplied yet."]).map((e, j) => (
-                          <div key={j} style={{ fontSize: 12.5, color: "#111827", lineHeight: 1.45 }}>• {e}</div>
-                        ))}
+                        {(h.evidence_for?.length ? h.evidence_for : ["No supporting evidence supplied yet."]).map((e, j) => {
+                          const out = !!h.evidence_for?.length && !!h.critic_rejected_for?.includes(j);
+                          return (
+                            <div key={j} style={{ fontSize: 12.5, color: out ? "#9CA3AF" : "#111827", lineHeight: 1.45 }}>
+                              • <span style={out ? { textDecoration: "line-through" } : undefined}>{e}</span>
+                              {out && <span style={{ color: "#B91C1C" }}> — rejected by the critic, counts 0</span>}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                     <div>
@@ -724,9 +761,15 @@ function FunnelDoc() {
                       </div>
                       <div style={{ marginTop: 5, display: "grid", gap: 4 }}>
                         {(h.evidence_against?.length ? h.evidence_against : ["No contradictory evidence supplied yet."]).map(
-                          (e, j) => (
-                            <div key={j} style={{ fontSize: 12.5, color: "#111827", lineHeight: 1.45 }}>• {e}</div>
-                          ),
+                          (e, j) => {
+                            const out = !!h.evidence_against?.length && !!h.critic_rejected_against?.includes(j);
+                            return (
+                              <div key={j} style={{ fontSize: 12.5, color: out ? "#9CA3AF" : "#111827", lineHeight: 1.45 }}>
+                                • <span style={out ? { textDecoration: "line-through" } : undefined}>{e}</span>
+                                {out && <span style={{ color: "#B91C1C" }}> — rejected by the critic, counts 0</span>}
+                              </div>
+                            );
+                          },
                         )}
                       </div>
                     </div>
@@ -747,10 +790,47 @@ function FunnelDoc() {
                       <div style={{ fontSize: 12.5, color: "#111827", marginTop: 4, lineHeight: 1.45 }}>
                         {h.falsified_if}
                       </div>
+                      {h.falsifier_testable === false && (
+                        <div style={{ fontSize: 11.5, color: "#B91C1C", marginTop: 5, lineHeight: 1.45 }}>
+                          Critic: this check may not be runnable as written. {h.falsifier_note}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {h.critic_objection && (
+                    <div
+                      style={{
+                        marginTop: 10,
+                        padding: "9px 11px",
+                        borderRadius: 8,
+                        background: "#FEF2F2",
+                        border: "1px solid #FECACA",
+                      }}
+                    >
+                      <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.4px", color: "#B91C1C" }}>
+                        CRITIC'S OBJECTION
+                      </div>
+                      <div style={{ fontSize: 12.5, color: "#111827", marginTop: 4, lineHeight: 1.45 }}>
+                        {h.critic_objection}
+                      </div>
                     </div>
                   )}
                 </div>
               ))}
+              {result.critic?.missing_rival && (
+                <div style={{ ...card, borderStyle: "dashed" }}>
+                  <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.4px", color: "#B91C1C" }}>
+                    A RIVAL THE DRAFT MISSED (CRITIC)
+                  </div>
+                  <div style={{ fontSize: 14, fontWeight: 600, marginTop: 4 }}>{result.critic.missing_rival.name}</div>
+                  {result.critic.missing_rival.why && (
+                    <div style={{ fontSize: 13, color: "#4B5563", marginTop: 4, lineHeight: 1.55 }}>
+                      {result.critic.missing_rival.why}
+                    </div>
+                  )}
+                  <div style={{ fontSize: 11, color: "#6B7280", marginTop: 6 }}>Not scored or ranked — named by the critic only.</div>
+                </div>
+              )}
             </div>
           </div>
 
