@@ -36,3 +36,7 @@ test("a draft with only 2 explanations fails the completeness check", () => {
   const v = depthViolations({ unknown: [{ item: "a", why: "b" }, { item: "c", why: "d" }], hypotheses: [hyp("H1", ["x"]), hyp("H2", ["y"])], next_check: { requires: ["a"], tests: ["H1"], unlocks: ["a", "b"] } });
   assert.equal(v.length, 1);
 });
+test("a thin input may leave evidence_for empty without failing the completeness check", () => {
+  const v = depthViolations({ unknown: [{ item: "a", why: "b" }, { item: "c", why: "d" }], hypotheses: [hyp("H1", []), hyp("H2", []), hyp("H3", [])], next_check: { requires: ["a"], tests: ["H1"], unlocks: ["a", "b"] } });
+  assert.deepEqual(v, []);
+});

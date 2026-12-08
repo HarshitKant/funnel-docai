@@ -10,6 +10,8 @@ const read = (f: string) => JSON.parse(readFileSync(`${dir}/${f}`, "utf8"));
 const files = readdirSync(dir);
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+// Optional notes.json beside the records: plain-language findings written after reading the measured results.
+const notes: string[] = files.includes("notes.json") ? read("notes.json") : [];
 const tool = files.filter((f) => f.startsWith("tool-")).map(read);
 const baseline = files.filter((f) => f.startsWith("baseline-")).map(read);
 const judges = files.filter((f) => f.startsWith("judge-")).map(read);
@@ -111,6 +113,7 @@ ${caseRows.map((c) => c.runs.length ? c.runs.map((r: any) => `<tr><td>${r.run ==
 ${s.stability.map((x) => `<tr><td>${esc(x.case)}</td><td>${x.verdicts.map(esc).join(" · ")}</td><td>${x.readiness.map(esc).join(" · ")}</td><td>${x.h0_rank.map((v: unknown) => esc(v ?? "—")).join(" · ")}</td><td>${x.top_ranked.map(esc).join("<br>")}</td></tr>`).join("")}</table>
 <h2>Speed</h2>
 <p>Whole report: ${s.seconds_total ? `${s.seconds_total.min}–${s.seconds_total.max} s (median ${s.seconds_total.median} s)` : "n/a"}. Critic alone: ${s.seconds_critic ? `${s.seconds_critic.min}–${s.seconds_critic.max} s (median ${s.seconds_critic.median} s)` : "n/a"}. Retries used: ${s.retries_used} of ${s.runs_recorded} runs. Runs went three at a time, so single-report times in the app may differ.</p>
+${notes.length ? `<h2>What this run showed</h2><ul>${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
 <h2>Limits of this scorecard</h2>
 <ul>
 <li>${s.cases_planned} cases, written by the builder of the tool. A small set shows whether rules hold; it does not prove the tool is useful to real PMs.</li>

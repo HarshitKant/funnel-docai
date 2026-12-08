@@ -101,8 +101,7 @@ export function depthViolations(p: any): string[] {
   if (hyps.some((h: any) => !String(h?.falsified_if ?? "").trim()))
     v.push('Every hypothesis needs a concrete "falsified_if".');
   // evidence_for may be empty: the rulebook tells the AI to leave it empty rather than pad it with the headline change.
-  if (!hyps.some((h: any) => Array.isArray(h?.evidence_for) && h.evidence_for.length))
-    v.push('At least one hypothesis needs an "evidence_for" item drawn from the supplied evidence, if any exists.');
+  // (The Dec 2026 eval run showed that demanding one forced a wasted retry on every thin input.)
   if (hyps.some((h: any) => !(Array.isArray(h?.evidence_against) && h.evidence_against.length)))
     v.push('Every hypothesis needs "evidence_against" (use the no-contradiction sentence when none exists).');
 

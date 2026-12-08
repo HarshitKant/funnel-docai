@@ -10,4 +10,5 @@
 - Brand/domain: unchanged by user decision
 
 - [x] Red-team strengthening (Dec 2026): fact check on Known in code, independent critic (second model, different maker), wording updated
-- [ ] Red-team scorecard: 10-case eval set built and running; grade it and save the scorecard to Files
+- [x] Red-team scorecard: 10-case eval set run and graded (8 Dec 2026); scorecard saved to Files
+- [ ] "Why not just ChatGPT?" first line ("ChatGPT agrees with you") is not supported by the eval run — waiting on the user's wording decision
