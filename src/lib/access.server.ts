@@ -1,5 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-
 export type AccessState = {
   plan: "free";
   freeLimit: number;
@@ -13,15 +11,11 @@ export type AccessState = {
 };
 
 /**
- * Free model: every signed-in user gets unlimited runs and the complete report.
- * Payments are parked — no quotas, no subscription checks. Kept as the single
- * source of truth so a paid tier can be reintroduced here later.
+ * Free model: anyone can run unlimited reports and receive the complete report,
+ * without an account. Payments and sign-in are parked; a paid tier can be
+ * reintroduced here later.
  */
-export async function computeAccess(
-  _supabase: SupabaseClient<any>,
-  _userId: string,
-  _env: "sandbox" | "live",
-): Promise<AccessState> {
+export function computeAccess(): AccessState {
   return {
     plan: "free",
     freeLimit: Infinity,

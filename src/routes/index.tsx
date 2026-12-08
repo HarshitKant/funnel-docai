@@ -4,8 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState } from "react";
 import { investigateMetricChange } from "@/lib/investigate.functions";
 import { submitTestimonial } from "@/lib/testimonials.functions";
-import { getAccess, type AccessState } from "@/lib/access.functions";
-import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -167,17 +165,6 @@ const sectionTitle: React.CSSProperties = {
 
 const sectionSub: React.CSSProperties = { fontSize: 12, color: "#9CA3AF", marginTop: 2 };
 
-const linkBtn: React.CSSProperties = {
-  border: "none",
-  background: "none",
-  padding: 0,
-  color: "#6366F1",
-  fontSize: 12.5,
-  fontWeight: 500,
-  cursor: "pointer",
-  fontFamily: "inherit",
-};
-
 function FunnelDoc() {
   const [form, setForm] = useState<Investigation>(EMPTY);
   const [view, setView] = useState<"input" | "results">("input");
@@ -194,43 +181,7 @@ function FunnelDoc() {
 
   const run = useServerFn(investigateMetricChange);
   const sendFeedback = useServerFn(submitTestimonial);
-  const fetchAccess = useServerFn(getAccess);
   const env = "sandbox" as const;
-
-  const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
-  const [authReady, setAuthReady] = useState(false);
-  const [access, setAccess] = useState<AccessState | null>(null);
-
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => {
-      setUser(session?.user ? { id: session.user.id, email: session.user.email } : null);
-      setAuthReady(true);
-    });
-    supabase.auth.getSession().then(({ data: d }) => {
-      const u = d.session?.user;
-      setUser(u ? { id: u.id, email: u.email } : null);
-      setAuthReady(true);
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
-
-  const refreshAccess = useCallback(async () => {
-    try {
-      const a = await fetchAccess({ data: { environment: env } });
-      setAccess(a);
-      return a;
-    } catch {
-      return null;
-    }
-  }, [fetchAccess, env]);
-
-  useEffect(() => {
-    if (!user) {
-      setAccess(null);
-      return;
-    }
-    refreshAccess();
-  }, [user, refreshAccess]);
 
   useEffect(() => {
     if (!loading) return;
@@ -255,7 +206,6 @@ function FunnelDoc() {
           environment: env,
         },
       })) as Result;
-      refreshAccess();
       setResult(r);
       setView("results");
       setChangedAnswer(null);
@@ -264,13 +214,12 @@ function FunnelDoc() {
     } catch (e) {
       console.error(e);
       const msg = e instanceof Error ? e.message : "";
-      if (/unauthori/i.test(msg)) setError("Please sign in to run a report.");
-      else setError(msg ? `Analysis failed: ${msg}` : "Analysis failed. Please try again.");
+      setError(msg ? `Analysis failed: ${msg}` : "Analysis failed. Please try again.");
     }
     finally {
       setLoading(false);
     }
-  }, [form, run, env, refreshAccess]);
+  }, [form, run, env]);
 
   const submitValidation = useCallback(async () => {
     if (!changedAnswer) return;
@@ -309,17 +258,6 @@ function FunnelDoc() {
         padding: "0 16px 40px",
       }}
     >
-      <div className="no-print" style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 10, padding: "10px 0", fontSize: 12.5, color: "#6B7280", flexWrap: "wrap" }}>
-        {authReady && user ? (
-          <>
-            <span>{user.email}</span>
-            <button onClick={() => supabase.auth.signOut()} style={linkBtn}>Sign out</button>
-          </>
-        ) : authReady ? (
-          <a href="/auth" style={{ color: "#6366F1", textDecoration: "none", fontWeight: 500 }}>Sign in</a>
-        ) : null}
-      </div>
-
       <div style={{ textAlign: "center", padding: "12px 0 8px" }}>
         <div style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.5px" }}>
           <span style={{ color: "#6366F1" }}>Funnel</span>Doc
@@ -462,14 +400,6 @@ function FunnelDoc() {
 
           {error && <div style={{ color: "#EF4444", fontSize: 13, marginTop: 12 }}>{error}</div>}
 
-          {authReady && !user ? (
-            <a
-              href="/auth"
-              style={{ display: "block", textAlign: "center", padding: 12, borderRadius: 8, background: "#6366F1", color: "#fff", fontSize: 14, fontWeight: 500, textDecoration: "none", marginTop: 18 }}
-            >
-              Sign in to run a report — free
-            </a>
-          ) : (
           <button
             onClick={analyze}
             disabled={loading || !form.change.trim()}
@@ -489,7 +419,6 @@ function FunnelDoc() {
           >
             {loading ? "Trying to break it…" : "Try to break it"}
           </button>
-          )}
 
           {loading && (
             <div style={{ textAlign: "center", fontSize: 12, color: "#6366F1", marginTop: 8 }}>

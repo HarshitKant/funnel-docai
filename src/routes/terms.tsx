@@ -24,14 +24,14 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   return (
-    <LegalPage title="Terms & Conditions" updated="26 September 2026">
+    <LegalPage title="Terms & Conditions" updated="8 December 2026">
       <Section heading="1. Who you are contracting with">
         <p>
           FunnelDoc.ai is the trading name of Harshit Kant, the individual seller who owns and
           operates this website and the funnel preflight service available on it ("FunnelDoc",
           "we", "us"). References to FunnelDoc.ai in these terms mean Harshit Kant trading as
-          FunnelDoc.ai. By creating an account, running an investigation, or otherwise using the
-          service, you enter into an agreement with Harshit Kant t/a FunnelDoc.ai on these terms.
+          FunnelDoc.ai. By running an investigation or otherwise using the service, you enter into
+          an agreement with Harshit Kant t/a FunnelDoc.ai on these terms.
           You can contact us about this agreement at{" "}
           <a href="mailto:support@funneldoc.ai" style={{ color: "#6366F1" }}>
             support@funneldoc.ai
@@ -80,7 +80,7 @@ function TermsPage() {
           Do not submit personal data you are not permitted to share, confidential information you
           are not authorised to disclose, or content that infringes anyone's rights. If you believe
           content on the service infringes your rights, email us and we will investigate; repeated
-          infringement leads to account termination.
+          infringement may lead to access being blocked.
         </p>
       </Section>
 
@@ -101,15 +101,16 @@ function TermsPage() {
           <li>reverse engineer the service, resell it, or redistribute it as your own.</li>
         </ul>
         <p>
-          We may remove or restrict content, filter or refuse outputs, and moderate accounts to
+          We may remove or restrict content, filter or refuse outputs, and restrict access to
           enforce this section.
         </p>
       </Section>
 
-      <Section heading="7. Accounts">
+      <Section heading="7. Access without an account">
         <p>
-          You must provide accurate information, keep it current, and keep your login credentials
-          confidential. You are responsible for activity under your account.
+          You can use the investigation service without creating an account or signing in. Do not
+          submit passwords, login credentials, or other sensitive personal information in your
+          investigation.
         </p>
       </Section>
 

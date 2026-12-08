@@ -24,7 +24,7 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Notice" updated="26 September 2026">
+    <LegalPage title="Privacy Notice" updated="8 December 2026">
       <Section heading="Who we are">
         <p>
           FunnelDoc.ai is the trading name of Harshit Kant, the individual seller who owns and
@@ -42,14 +42,9 @@ function PrivacyPage() {
       <Section heading="What we collect and why">
         <ul style={ulStyle}>
           <li>
-            <strong>Account data</strong> — email address and login credentials, to create your
-            account, sign you in, and link your purchase to you. Legal basis: performance of our
-            contract with you.
-          </li>
-          <li>
             <strong>Investigation content</strong> — the metric change, funnel numbers and business
-            context you enter, and the analysis produced, so we can deliver the service and show you
-            your history. Legal basis: performance of our contract.
+            context you enter, and the analysis produced, so we can deliver the service. Legal
+            basis: performance of our contract.
           </li>
           <li>
             <strong>Feedback and testimonials</strong> — the message and rating you choose to
@@ -79,8 +74,8 @@ function PrivacyPage() {
       <Section heading="Who we share data with">
         <ul style={ulStyle}>
           <li>
-            <strong>Service providers</strong> — hosting, database, authentication, and AI model
-            providers that process data on our instructions to run the service.
+            <strong>Service providers</strong> — hosting, database, and AI model providers that
+            process data on our instructions to run the service.
           </li>
           <li>
             <strong>Paddle</strong>, our Merchant of Record, for the sale of the product, payments,
@@ -106,11 +101,10 @@ function PrivacyPage() {
 
       <Section heading="How long we keep it">
         <p>
-          Account and purchase records are kept while your account exists and for as long as tax and
-          accounting law requires afterwards. Investigation content and feedback are kept while your
-          account is active, or until you ask us to delete them. Technical logs are kept for a short
-          period for security and debugging. When data is no longer needed it is deleted or
-          anonymised.
+          Purchase records are kept for as long as tax and accounting law requires. Investigation
+          content is processed to produce your report and is not stored in the app's database.
+          Feedback is kept until you ask us to delete it. Technical logs are kept for a short period
+          for security and debugging. When data is no longer needed it is deleted or anonymised.
         </p>
       </Section>
 
@@ -130,16 +124,15 @@ function PrivacyPage() {
       <Section heading="Security">
         <p>
           We use appropriate technical and organisational measures, including encryption in transit,
-          hashed credentials, access controls, and row-level database rules that keep your data
-          visible only to your own account.
+          access controls, and row-level database rules.
         </p>
       </Section>
 
       <Section heading="Cookies and local storage">
         <p>
-          We use only essential cookies and browser storage — they keep you signed in and remember
-          your session. We do not use advertising or cross-site tracking cookies. You can clear them
-          in your browser settings, though doing so will sign you out.
+          We use only essential cookies and browser storage needed to operate and secure the
+          service. The investigation flow does not require an account or sign-in session. We do not
+          use advertising or cross-site tracking cookies.
         </p>
       </Section>
     </LegalPage>
